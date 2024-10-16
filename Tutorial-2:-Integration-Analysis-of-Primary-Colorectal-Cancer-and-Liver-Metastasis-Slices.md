@@ -1,8 +1,6 @@
 Here, we present our re-analysis of 24 slices comprising 14 primary colorectal cancers (CRCs) and 10 liver metastases (LMs) from previous studies (Albero et al., Villemin, et al., Wang et al., Garbarino et al., Wu et al.). The processed data can be accessed at https://drive.google.com/file/d/1QsQIT0-iwcWBFzUBcLUPKYuSnSBxfaME/view?usp=drive_link.  
 
-This tutorial demonstrates how to integrate and identify spatial domains and identified clincialy-related domins using stClinic model.
-
-If you are interested in using the trained models presented in our paper, please visit the following link: https://github.com/cmzuo11/stClinic/blob/main/Datasets/CRCLM/integrated_adata_CRCLM24.h5ad.
+This tutorial demonstrates how to integrate and identify spatial domains and identified clincialy-related domins using stClinic model. If you are interested in using the trained models presented in our paper, please visit the following link: https://github.com/cmzuo11/stClinic/blob/main/Datasets/CRCLM/integrated_adata_CRCLM24.h5ad.
 
 # Preparation
 ```
