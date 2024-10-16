@@ -9,8 +9,10 @@ import anndata
 import scanpy as sc
 import random
 import torch
-from pathlib import Path
 import stClinic as stClinic
+import matplotlib.pyplot as plt
+from pathlib import Path
+from matplotlib.pyplot import rc_context
 
 import warnings
 warnings.filterwarnings("ignore")
@@ -20,16 +22,6 @@ os.environ['R_HOME'] = '/home/zuocm/anaconda3/envs/stClinic/lib/R'
 os.environ['R_USER'] = '/home/zuocm/anaconda3/envs/stClinic/lib/python3.8/site-packages/rpy2'
 ```
 ```
-used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-print(used_device)
-parser  =  stClinic.parameter_setting()
-args    =  parser.parse_args()
-
-args.out_dir  = args.input_dir + 'stClinic/'
-Path(args.out_dir).mkdir(parents=True, exist_ok=True)
-```
-
-```
 # Set seed
 seed    = 666
 np.random.seed(seed)
@@ -38,14 +30,21 @@ torch.manual_seed(seed)
 torch.cuda.manual_seed(seed)
 ```
 ```
+used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
+print(used_device)
+parser      =  stClinic.parameter_setting()
+args        =  parser.parse_args()
+args.out_dir  = args.input_dir + 'stClinic/'
+Path(args.out_dir).mkdir(parents=True, exist_ok=True)
+```
 # Load data
+```
 section_ids = ['151673','151674','151675','151676']
 print(section_ids)
 Batch_list  = []
 adj_list    = []
 
 for idx, section_id in enumerate(section_ids):
-
     # Read h5 file
     input_dir = os.path.join(args.input_dir, section_id)
     adata     = sc.read_visium(path=input_dir, count_file='filtered_feature_bc_matrix.h5', load_images=True)
@@ -80,26 +79,75 @@ adata_concat = anndata.concat(Batch_list, label="slice_name", keys=section_ids)
 adata_concat.obs['Ground Truth'] = adata_concat.obs['Ground Truth'].astype('category')
 adata_concat.obs["batch_name"]   = adata_concat.obs["slice_name"].astype('category')
 ```
-```
 # Construct unified graph
+```
 # mnn_dict = create_dictionary_mnn(adata_concat, use_rep='X_pca', batch_name='batch_name', k=1) # k=0
 adj_concat = inter_linked_graph(adj_list, section_ids, mnn_dict=None)
 adata_concat.uns['adj']      = adj_concat
 adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 ```
+# Run stClinic
 ```
-# Run stClinic for unsupervised integration
 centroids_num = args.n_centroids
 print(f'Estimated centroids number: {centroids_num}')
 adata_concat  = train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration, device=used_device)
 ```
+# Clustering and visualization
 ```
-# Clustering
 mclust_R(adata_concat, num_cluster=len(np.unique(adata_concat.obs[adata_concat.obs['Ground Truth']!='unknown']['Ground Truth'])), used_obsm='stClinic')
 adata_concat = adata_concat[adata_concat.obs['Ground Truth']!='unknown']
+colors       = ["#6D1A9B", "#CB79A6", "#7494D2", "#59BD85", "#56B3E8", "#FDB815", "#F46867"]
+Batch_list   = []
+for section_id in section_ids:
+    Batch_list.append(adata_concat[adata_concat.obs['batch_name'] == section_id])
+
+spot_size = 200
+title_size = 12
+ARI_list = []
+for bb in range(4):
+    ARI_list.append(round(ari_score(Batch_list[bb].obs['Ground Truth'], Batch_list[bb].obs['mclust']), 2))
+
+fig, ax = plt.subplots(1, 4, figsize=(10, 5), gridspec_kw={'wspace': 0.05, 'hspace': 0.1})
+_sc_0 = sc.pl.spatial(Batch_list[0], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None, 
+                      legend_fontsize=12, show=False, ax=ax[0], frameon=False, palette=colors)
+_sc_0[0].set_title("ARI=" + str(ARI_list[0]), size=12)
+_sc_1 = sc.pl.spatial(Batch_list[1], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
+                      legend_fontsize=12, show=False, ax=ax[1], frameon=False, palette=colors)
+_sc_1[0].set_title("ARI=" + str(ARI_list[1]), size=12)
+_sc_2 = sc.pl.spatial(Batch_list[2], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
+                      legend_fontsize=12, show=False, ax=ax[2], frameon=False, palette=colors)
+_sc_2[0].set_title("ARI=" + str(ARI_list[2]), size=12)
+_sc_3 = sc.pl.spatial(Batch_list[3], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
+                    legend_fontsize=12, show=False, ax=ax[3], frameon=False, palette=colors)
+_sc_3[0].set_title("ARI=" + str(ARI_list[3]), size=12)
 ```
-```
+
 # UMAP reduction
+```
 sc.pp.neighbors(adata_concat, use_rep='stClinic', random_state=seed)
 sc.tl.umap(adata_concat, random_state=seed)
+slice_color = ["#FF0000", "#00FF00", "#0000FF", "#FFFF00"]
+
+with rc_context({'figure.figsize': (5, 5)}):
+    sc.pl.umap(adata_concat, color='batch_name',
+               palette=slice_color, 
+               add_outline=True,  s=15,
+               legend_fontsize=12, 
+               frameon=False)
+
+sc.pl.umap(adata_concat, color='Ground Truth',
+                palette=colors, 
+                legend_loc='on data', legend_fontoutline=2,
+                add_outline=True,  s=15,
+                outline_width=(0.8, 0.05),
+                legend_fontsize=12, 
+                frameon=False)
+
+sc.pl.umap(adata_concat, color='mclust',
+                palette=colors, 
+                legend_loc='on data', legend_fontoutline=2,
+                add_outline=True,  s=15,
+                outline_width=(0.8, 0.05),
+                legend_fontsize=12, 
+                frameon=False)
 ```
