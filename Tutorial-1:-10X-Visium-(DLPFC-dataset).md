@@ -22,7 +22,7 @@ os.environ['R_HOME'] = '/home/zuocm/anaconda3/envs/stClinic/lib/R'
 os.environ['R_USER'] = '/home/zuocm/anaconda3/envs/stClinic/lib/python3.8/site-packages/rpy2'
 ```
 ```
-# Set seed
+#Set seed
 seed    = 666
 np.random.seed(seed)
 random.seed(seed)
@@ -30,6 +30,7 @@ torch.manual_seed(seed)
 torch.cuda.manual_seed(seed)
 ```
 ```
+#set parameters
 used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 print(used_device)
 parser      =  stClinic.parameter_setting()
@@ -121,8 +122,9 @@ _sc_3 = sc.pl.spatial(Batch_list[3], img_key=None, color=['mclust'], title=[''],
                     legend_fontsize=12, show=False, ax=ax[3], frameon=False, palette=colors)
 _sc_3[0].set_title("ARI=" + str(ARI_list[3]), size=12)
 ```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_spatial-domian.png)
 
-# UMAP reduction
+# UMAP reduction and visualization
 ```
 sc.pp.neighbors(adata_concat, use_rep='stClinic', random_state=seed)
 sc.tl.umap(adata_concat, random_state=seed)
@@ -134,7 +136,9 @@ with rc_context({'figure.figsize': (5, 5)}):
                add_outline=True,  s=15,
                legend_fontsize=12, 
                frameon=False)
-
+```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_umap-slice.png)
+```
 sc.pl.umap(adata_concat, color='Ground Truth',
                 palette=colors, 
                 legend_loc='on data', legend_fontoutline=2,
@@ -142,7 +146,9 @@ sc.pl.umap(adata_concat, color='Ground Truth',
                 outline_width=(0.8, 0.05),
                 legend_fontsize=12, 
                 frameon=False)
-
+```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_umap-layer.png)
+```
 sc.pl.umap(adata_concat, color='mclust',
                 palette=colors, 
                 legend_loc='on data', legend_fontoutline=2,
@@ -151,3 +157,4 @@ sc.pl.umap(adata_concat, color='mclust',
                 legend_fontsize=12, 
                 frameon=False)
 ```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_umap-cluster.png)
