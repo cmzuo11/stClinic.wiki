@@ -16,7 +16,7 @@ warnings.filterwarnings("ignore")
 
 import stClinic as stClinic
 ```
-#Set parameters
+# Set parameters
 ```
 used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 print(used_device)
@@ -45,6 +45,7 @@ adata.obs['louvain'] = adata.obs['louvain'].astype('category')
 ```
 def extract_number(s):
     return int(re.findall(r'\d+', s)[0])
+
 sorted_batch = sorted(np.unique(adata.obs['batch_name']), key=extract_number)
 ```
 # 6 statistics measures per cluster
