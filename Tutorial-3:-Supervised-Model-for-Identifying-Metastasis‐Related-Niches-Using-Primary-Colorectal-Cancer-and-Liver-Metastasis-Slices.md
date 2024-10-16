@@ -1,4 +1,4 @@
-Based on [Tutorial 2](https://github.com/cmzuo11/stClinic/wiki/Tutorial-2:-Integration-Analysis-of-Primary-Colorectal-Cancer-and-Liver-Metastasis-Slices, we further present our re-analysis of identifying metastasis-related niches. If you are interested in using the trained models presented in our paper, please visit the following link: https://github.com/cmzuo11/stClinic/blob/main/Datasets/CRCLM/integrated_adata_CRCLM24_niche_model.h5ad.
+After performing [Tutorial 2](https://github.com/cmzuo11/stClinic/wiki/Tutorial-2:-Integration-Analysis-of-Primary-Colorectal-Cancer-and-Liver-Metastasis-Slices, we further present our re-analysis aimed at identifying metastasis-related niches. If you are interested in using the trained models presented in our paper, please visit the following link: https://github.com/cmzuo11/stClinic/blob/main/Datasets/CRCLM/integrated_adata_CRCLM24_niche_model.h5ad.
 
 # Preparation
 ```
@@ -12,14 +12,12 @@ import warnings
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 from pathlib import Path
+warnings.filterwarnings("ignore")
 
 import stClinic as stClinic
-
-warnings.filterwarnings("ignore")
-```
-
 ```
 #Set parameters
+```
 used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 print(used_device)
 
@@ -28,10 +26,6 @@ args    =  parser.parse_args()
 
 args.out_dir  = args.input_dir + 'stClinic/'
 Path(args.out_dir).mkdir(parents=True, exist_ok=True)
-```
-```
-def extract_number(s):
-    return int(re.findall(r'\d+', s)[0])
 ```
 # Set seed
 ```
@@ -49,6 +43,8 @@ adata.obs['louvain'] = adata.obs['louvain'].astype('category')
 ```
 # Data preparation
 ```
+def extract_number(s):
+    return int(re.findall(r'\d+', s)[0])
 sorted_batch = sorted(np.unique(adata.obs['batch_name']), key=extract_number)
 ```
 # 6 statistics measures per cluster
