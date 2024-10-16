@@ -30,7 +30,7 @@ The script automatically (1) loads the input data as concatenated `AnnData` obje
 
 An concatenated `AnnData` object with stClinic embeddings and UMAP coordinates of four slices stored in `AnnData.obsm`, and spatial cluster labels stored in `AnnData.obs.mclust`.
 
-## Evaluating cluster importance using attention-based supervised learning
+# Evaluating cluster importance using attention-based supervised learning
 
 ## Input
 
