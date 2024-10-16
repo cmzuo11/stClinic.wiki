@@ -32,7 +32,7 @@ torch.manual_seed(seed)
 torch.cuda.manual_seed(seed)
 ```
 ```
-#set parameters
+#Set parameters
 used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 print(used_device)
 parser      =  stClinic.parameter_setting()
@@ -97,6 +97,7 @@ adata_concat  = train_stClinic_model(adata_concat, n_centroids=centroids_num, lr
 ```
 # Clustering and visualization
 ```
+#Clustering by mclust algorithm
 mclust_R(adata_concat, num_cluster=len(np.unique(adata_concat.obs[adata_concat.obs['Ground Truth']!='unknown']['Ground Truth'])), used_obsm='stClinic')
 adata_concat = adata_concat[adata_concat.obs['Ground Truth']!='unknown']
 colors       = ["#6D1A9B", "#CB79A6", "#7494D2", "#59BD85", "#56B3E8", "#FDB815", "#F46867"]
