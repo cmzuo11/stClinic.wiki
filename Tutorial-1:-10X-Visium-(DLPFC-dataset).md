@@ -1,4 +1,4 @@
-Here, we present our re-analysis of four slices: 151673-151676 of the human dorsolateral prefrontal cortex (DLPFC) dataset. Maynard et al. has manually annotated DLPFC layers and white matter (WM) based on the morphological features and gene markers. 
+Here, we present our re-analysis of four slices (151673-151676) from the human dorsolateral prefrontal cortex (DLPFC) dataset. Maynard et al. manually annotated the DLPFC layers and white matter (WM) based on morphological features and gene markers.
 
 This tutorial demonstrates how to integrate and identify spatial domains in 10X Visium data using our unsupervised stClinic model. The processed data can be accessed at https://github.com/cmzuo11/stClinic/tree/main/Datasets/DLPFC, where each slice, annotated with clusters, is included in its respective folder.
 
