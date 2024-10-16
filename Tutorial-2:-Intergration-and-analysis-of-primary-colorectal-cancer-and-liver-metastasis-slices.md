@@ -198,4 +198,9 @@ for i in range(6):
 
         idx += 1
 ```
-![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domian.png)
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domain.png)
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domain1.png)
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domain2.png)
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domain3.png)
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domain4.png)
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domian5.png)
