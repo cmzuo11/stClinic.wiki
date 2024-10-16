@@ -1,4 +1,4 @@
-Here, we present our re-analysis of 24 slices comprising 14 primary colorectal cancers (CRCs) and 10 liver metastases (LMs) from previous studies (Albero et al., Villemin, et al., Wang et al., Garbarino et al., Wu et al.). The processed data can be accessed at .  
+Here, we present our re-analysis of 24 slices comprising 14 primary colorectal cancers (CRCs) and 10 liver metastases (LMs) from previous studies (Albero et al., Villemin, et al., Wang et al., Garbarino et al., Wu et al.). The processed data can be accessed at https://drive.google.com/file/d/1QsQIT0-iwcWBFzUBcLUPKYuSnSBxfaME/view?usp=drive_link.  
 
 This tutorial demonstrates how to integrate and identify spatial domains and identified clincialy-related domins using stClinic model.
 
@@ -40,7 +40,7 @@ args        =  parser.parse_args()
 args.out_dir  = args.input_dir + 'stClinic/'
 Path(args.out_dir).mkdir(parents=True, exist_ok=True)
 ```
-#Load data
+# Load data
 ```
 rad_list    = [100, 40, 250, 50, 200]
 source_ids  = ['Villemin et al', 'Valdeolivas et al', 'Wu et al', 'Garbarino et al', 'Wang et al']
@@ -117,5 +117,85 @@ adata_concat  = train_stClinic_model(adata_concat, n_centroids=centroids_num, lr
 ```
 sc.pp.neighbors(adata_concat, use_rep='stClinic', random_state=seed)
 sc.tl.louvain(adata_concat, resolution=1, random_state=seed)
-sc.tl.umap(adata_concat, random_state=seed)
+with rc_context({'figure.figsize': (4, 3.25), 'figure.dpi': 200}):
+
+    sc.pl.umap(adata_concat, color='batch_name',
+                add_outline=True,  s=1,
+                outline_width=(0.3, 0.05),
+                legend_fontsize=12, 
+                frameon=False)
 ```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_umap-slice.png)
+```
+adata_concat.obs['louvain'] = adata_concat.obs['louvain'].astype('category')
+cluster_color = ['#1F77B4', '#FF810E', '#279F68', '#D62728', '#AA40FC', '#935A4E', '#E377C2', '#B5BD61', '#98DF8A', '#AEC7E8', '#FFBB78', '#17BECF', '#FF9896']
+cluster_color_dict = dict(zip(np.arange(0,13,1).astype(str), cluster_color))
+adata_concat.uns['louvain_colors'] = [cluster_color_dict[x] for x in adata_concat.obs.louvain.cat.categories]
+
+with rc_context({'figure.figsize': (4, 3.25), 'figure.dpi': 200}):
+
+    sc.pl.umap(adata_concat, color='louvain',
+               palette=cluster_color, 
+               add_outline=True,
+               outline_width=(0.8, 0.05),
+               legend_fontsize=12, 
+               frameon=False)
+```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_umap-cluster.png)
+# Spatial domain visualization
+```
+import matplotlib.pyplot as plt
+
+Batch_list = []
+for section_id in section_ids:
+    Batch_list.append(adata_concat[adata_concat.obs['batch_name'] == section_id])
+
+idx = 0
+for i in range(6):
+
+    if i < 1:
+        n_slice = 2
+    elif i < 5:
+        n_slice = 4
+    else:
+        n_slice = 6
+
+    fig, ax = plt.subplots(1, n_slice, figsize=(45, 7), gridspec_kw={'wspace': 0.5, 'hspace': 0.1}, dpi=200)
+
+    for j in range(n_slice):
+
+        if (idx) < 2:
+            spot_size = 65
+            Batch_list[idx].obsm['spatial'][:, 0] = 10000 - Batch_list[idx].obsm['spatial'][:, 0]
+            Batch_list[idx].obsm['spatial'][:, [0,1]] = Batch_list[idx].obsm['spatial'][:, [1,0]]
+            Batch_list[idx].obsm['spatial'][:, 1] = 10000 - Batch_list[idx].obsm['spatial'][:, 1]
+            Batch_list[idx].obsm['spatial'][:, 0] = 10000 - Batch_list[idx].obsm['spatial'][:, 0]
+
+        elif (idx) < 10:
+            spot_size = 25
+        
+        elif (idx) < 14:
+            spot_size = 200
+
+        elif (idx) < 18:
+            spot_size = 32
+
+            if (idx) == 15:
+                Batch_list[idx].obsm['spatial'][:, 0] = 10000 - Batch_list[idx].obsm['spatial'][:, 0]
+                Batch_list[idx].obsm['spatial'][:, [0,1]] = Batch_list[idx].obsm['spatial'][:, [1,0]]
+                Batch_list[idx].obsm['spatial'][:, 1] = 10000 - Batch_list[idx].obsm['spatial'][:, 1]
+                Batch_list[idx].obsm['spatial'][:, 0] = 10000 - Batch_list[idx].obsm['spatial'][:, 0]
+
+        else:
+            spot_size = 200
+            Batch_list[idx].obsm['spatial'][:, 0] = 10000 - Batch_list[idx].obsm['spatial'][:, 0]
+            Batch_list[idx].obsm['spatial'][:, [0,1]] = Batch_list[idx].obsm['spatial'][:, [1,0]]
+            Batch_list[idx].obsm['spatial'][:, 1] = 10000 - Batch_list[idx].obsm['spatial'][:, 1]
+
+        _sc_0 = sc.pl.spatial(Batch_list[idx], img_key=None, color=['louvain'], title=[''],
+                    legend_fontsize=12, show=False, ax=ax[j], frameon=False,
+                    spot_size=spot_size, legend_loc=None)
+
+        idx += 1
+```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/crclm_spatial-domian.png)
