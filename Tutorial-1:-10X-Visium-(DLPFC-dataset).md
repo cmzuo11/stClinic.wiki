@@ -7,21 +7,26 @@ This tutorial demonstrates how to integrate and identify spatial domains in 10X 
 import os
 import anndata
 import scanpy as sc
-import pandas as pd
 import random
-import numpy as np
 import torch
-import stClinic as stClinic
-import matplotlib.pyplot as plt
-from pathlib import Path
-from matplotlib.pyplot import rc_context
-
+import numpy as np
+import pandas as pd
 import warnings
+import matplotlib.pyplot as plt
+
+from pathlib import Path
+from sklearn.metrics import adjusted_rand_score as ari_score
+from sklearn.metrics import normalized_mutual_info_score as nmi_score
+from sklearn.metrics import silhouette_score as s_score
+
+import stClinic as stClinic
+
 warnings.filterwarnings("ignore")
 ```
 ```
-os.environ['R_HOME'] = '/home/zuocm/anaconda3/envs/stClinic/lib/R'
-os.environ['R_USER'] = '/home/zuocm/anaconda3/envs/stClinic/lib/python3.8/site-packages/rpy2'
+# Set R environment
+os.environ['R_HOME'] = '/sibcb/program/install/r-4.0/lib64/R'
+os.environ['R_USER'] = '/sibcb1/chenluonanlab8/zuochunman/anaconda3/envs/stClinic-test/lib/python3.8/site-packages/rpy2'
 ```
 ```
 #Set seed
@@ -33,16 +38,15 @@ torch.cuda.manual_seed(seed)
 ```
 ```
 #Set parameters
-used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-parser      =  stClinic.parameter_setting()
-args        =  parser.parse_args()
+used_device   =  torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
+parser        =  stClinic.parameter_setting()
+args          =  parser.parse_args()
 args.out_dir  = args.input_dir + 'stClinic/'
 Path(args.out_dir).mkdir(parents=True, exist_ok=True)
 ```
 # Load data
 ```
 section_ids = ['151673','151674','151675','151676']
-print(section_ids)
 Batch_list  = []
 adj_list    = []
 
@@ -91,7 +95,6 @@ adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 # Run stClinic
 ```
 centroids_num = args.n_centroids
-print(f'Estimated centroids number: {centroids_num}')
 adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration, device=used_device)
 ```
 # Clustering and visualization
@@ -100,27 +103,27 @@ adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroid
 stClinic.mclust_R(adata_concat, num_cluster=len(np.unique(adata_concat.obs[adata_concat.obs['Ground Truth']!='unknown']['Ground Truth'])), used_obsm='stClinic')
 adata_concat = adata_concat[adata_concat.obs['Ground Truth']!='unknown']
 colors       = ["#6D1A9B", "#CB79A6", "#7494D2", "#59BD85", "#56B3E8", "#FDB815", "#F46867"]
-Batch_list   = []
+Batch_list1  = []
 for section_id in section_ids:
-    Batch_list.append(adata_concat[adata_concat.obs['batch_name'] == section_id])
+    Batch_list1.append(adata_concat[adata_concat.obs['batch_name'] == section_id])
 
 spot_size = 200
 title_size = 12
 ARI_list = []
 for bb in range(4):
-    ARI_list.append(round(ari_score(Batch_list[bb].obs['Ground Truth'], Batch_list[bb].obs['mclust']), 2))
+    ARI_list.append(round(ari_score(Batch_list1[bb].obs['Ground Truth'], Batch_list1[bb].obs['mclust']), 2))
 
 fig, ax = plt.subplots(1, 4, figsize=(10, 5), gridspec_kw={'wspace': 0.05, 'hspace': 0.1})
-_sc_0 = sc.pl.spatial(Batch_list[0], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None, 
+_sc_0 = sc.pl.spatial(Batch_list1[0], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None, 
                       legend_fontsize=12, show=False, ax=ax[0], frameon=False, palette=colors)
 _sc_0[0].set_title("ARI=" + str(ARI_list[0]), size=12)
-_sc_1 = sc.pl.spatial(Batch_list[1], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
+_sc_1 = sc.pl.spatial(Batch_list1[1], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
                       legend_fontsize=12, show=False, ax=ax[1], frameon=False, palette=colors)
 _sc_1[0].set_title("ARI=" + str(ARI_list[1]), size=12)
-_sc_2 = sc.pl.spatial(Batch_list[2], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
+_sc_2 = sc.pl.spatial(Batch_list1[2], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
                       legend_fontsize=12, show=False, ax=ax[2], frameon=False, palette=colors)
 _sc_2[0].set_title("ARI=" + str(ARI_list[2]), size=12)
-_sc_3 = sc.pl.spatial(Batch_list[3], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
+_sc_3 = sc.pl.spatial(Batch_list1[3], img_key=None, color=['mclust'], title=[''],spot_size=200, legend_loc=None,
                     legend_fontsize=12, show=False, ax=ax[3], frameon=False, palette=colors)
 _sc_3[0].set_title("ARI=" + str(ARI_list[3]), size=12)
 ```
