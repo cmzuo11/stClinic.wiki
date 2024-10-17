@@ -8,6 +8,7 @@ import os
 import anndata
 import scanpy as sc
 import random
+import numpy as np
 import torch
 import stClinic as stClinic
 import matplotlib.pyplot as plt
