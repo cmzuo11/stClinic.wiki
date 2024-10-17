@@ -7,6 +7,7 @@ This tutorial demonstrates how to integrate and identify spatial domains in 10X 
 import os
 import anndata
 import scanpy as sc
+import pandas as pd
 import random
 import numpy as np
 import torch
@@ -33,7 +34,6 @@ torch.cuda.manual_seed(seed)
 ```
 #Set parameters
 used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-print(used_device)
 parser      =  stClinic.parameter_setting()
 args        =  parser.parse_args()
 args.out_dir  = args.input_dir + 'stClinic/'
@@ -62,7 +62,7 @@ for idx, section_id in enumerate(section_ids):
     adata.obs_names = [x+'_'+section_id for x in adata.obs_names]
 
     # Construct intra-edges
-    Cal_Spatial_Net(adata, rad_cutoff=args.rad_cutoff)
+    stClinic.Cal_Spatial_Net(adata, rad_cutoff=args.rad_cutoff)
 
     # Normalization
     sc.pp.highly_variable_genes(adata, flavor="seurat_v3", n_top_genes=args.n_top_genes)
@@ -83,8 +83,8 @@ adata_concat.obs["batch_name"]   = adata_concat.obs["slice_name"].astype('catego
 ```
 # Construct unified graph
 ```
-# mnn_dict = create_dictionary_mnn(adata_concat, use_rep='X_pca', batch_name='batch_name', k=1) # k=0
-adj_concat = inter_linked_graph(adj_list, section_ids, mnn_dict=None)
+# mnn_dict = stClinic.create_dictionary_mnn(adata_concat, use_rep='X_pca', batch_name='batch_name', k=1) # k=0
+adj_concat = stClinic.inter_linked_graph(adj_list, section_ids, mnn_dict=None)
 adata_concat.uns['adj']      = adj_concat
 adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 ```
@@ -92,12 +92,12 @@ adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 ```
 centroids_num = args.n_centroids
 print(f'Estimated centroids number: {centroids_num}')
-adata_concat  = train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration, device=used_device)
+adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration, device=used_device)
 ```
 # Clustering and visualization
 ```
 #Clustering by mclust algorithm
-mclust_R(adata_concat, num_cluster=len(np.unique(adata_concat.obs[adata_concat.obs['Ground Truth']!='unknown']['Ground Truth'])), used_obsm='stClinic')
+stClinic.mclust_R(adata_concat, num_cluster=len(np.unique(adata_concat.obs[adata_concat.obs['Ground Truth']!='unknown']['Ground Truth'])), used_obsm='stClinic')
 adata_concat = adata_concat[adata_concat.obs['Ground Truth']!='unknown']
 colors       = ["#6D1A9B", "#CB79A6", "#7494D2", "#59BD85", "#56B3E8", "#FDB815", "#F46867"]
 Batch_list   = []
