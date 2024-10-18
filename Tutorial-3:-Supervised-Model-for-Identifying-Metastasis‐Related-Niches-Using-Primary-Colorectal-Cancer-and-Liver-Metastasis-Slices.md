@@ -43,7 +43,6 @@ adata.obs['louvain'] = adata.obs['louvain'].astype('category')
 ```
 def extract_number(s):
     return int(re.findall(r'\d+', s)[0])
-
 sorted_batch = sorted(np.unique(adata.obs['batch_name']), key=extract_number)
 ```
 # Six statistics measures per cluster
@@ -74,9 +73,7 @@ cluster_contrib = pd.DataFrame({'cluster': np.arange(1, 14, 1).astype('str'), 'c
 cluster_contrib = cluster_contrib.sort_values(by='contrib', ascending=False)
 
 plt.figure(figsize=(10, 6), dpi=100)
-
 ax = plt.subplot(111)
-
 ax.spines['right'].set_visible(False)
 ax.spines['top'].set_visible(False)
 ax.yaxis.set_ticks_position('left')
