@@ -13,14 +13,14 @@ import re
 from pathlib import Path
 
 import stClinic as stClinic
-warnings.filterwarnings("ignore")
 
+warnings.filterwarnings("ignore")
 ```
 # Set parameters
 ```
 used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-parser      =  stClinic.parameter_setting()
-args        =  parser.parse_args()
+parser      = stClinic.parameter_setting()
+args        = parser.parse_args()
 
 args.out_dir  = args.input_dir + 'stClinic/'
 Path(args.out_dir).mkdir(parents=True, exist_ok=True)
