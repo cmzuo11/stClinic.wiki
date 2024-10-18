@@ -114,6 +114,10 @@ adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 centroids_num = 8
 adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration/14, device=used_device)
 ```
+
+Note that centroids_num is calculated using the function: centroids_num = estimate_k(adata_concat.X.T)
+adata_concat.obsm.stClinic contains the spot/cell embeddings learned using the unsupervised stClinic method.
+
 # Clustering, UMAP reduction, and visualziation
 ```
 sc.pp.neighbors(adata_concat, use_rep='stClinic', random_state=seed)
