@@ -97,6 +97,8 @@ adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 centroids_num = args.n_centroids
 adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration, device=used_device)
 ```
+adata_concat.obsm.stClinic contains the spot/cell embeddings learned using the unsupervised stClinic method.
+
 # Clustering and visualization
 ```
 #Clustering by mclust algorithm
@@ -129,6 +131,8 @@ _sc_3[0].set_title("ARI=" + str(ARI_list[3]), size=12)
 ```
 ![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_spatial-domian.png)
 
+adata_concat.obs.mclust includes the cluster lables predicted by mclust algorithm
+
 # UMAP reduction and visualization
 ```
 sc.pp.neighbors(adata_concat, use_rep='stClinic', random_state=seed)
@@ -153,6 +157,9 @@ sc.pl.umap(adata_concat, color='Ground Truth',
                 frameon=False)
 ```
 ![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_umap-layer.png)
+
+adata_concat.obsm.X_umap contains the UMAP embeddings
+
 ```
 sc.pl.umap(adata_concat, color='mclust',
                 palette=colors, 
