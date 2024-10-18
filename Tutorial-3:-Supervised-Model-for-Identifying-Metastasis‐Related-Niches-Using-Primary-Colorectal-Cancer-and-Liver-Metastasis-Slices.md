@@ -3,18 +3,18 @@ After completing [Tutorial 2](https://github.com/cmzuo11/stClinic/wiki/Tutorial-
 # Preparation
 ```
 import os
-import anndata
 import scanpy as sc
-import pandas as pd
 import random
 import torch
+import numpy as np
+import pandas as pd
 import warnings
-import matplotlib.colors as mcolors
-import matplotlib.pyplot as plt
+import re
 from pathlib import Path
-warnings.filterwarnings("ignore")
 
 import stClinic as stClinic
+warnings.filterwarnings("ignore")
+
 ```
 # Set parameters
 ```
