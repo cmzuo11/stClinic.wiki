@@ -64,10 +64,10 @@ adata.uns['grading'] = type_idx
 # Run stClinic for supervised prediction
 ```
 adata = stClinic.train_Prediction_Model(adata, pred_type='grading', lr=args.lr_prediction, device=used_device)
+```
 
 adata.obsm.stClinic and adata.obsm.X_umap contain the latent features of stClinic and UMAP embeddings; adata.obs.louvain includes spatial clusters; and adata.uns, which stores the weights of each cluster.
 
-```
 # Visualization of niche importance
 ```
 cluster_contrib = pd.DataFrame({'cluster': np.arange(1, 14, 1).astype('str'), 'contrib': adata.uns['Cluster_importance']})
