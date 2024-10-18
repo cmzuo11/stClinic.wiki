@@ -17,7 +17,7 @@ python DLPFC_Unsupervised_Integration.py --input_dir ../Datasets/DLPFC
 
 The script automatically (1) loads the input data as concatenated `AnnData` object, (2) builds an initial unified graph based on spatial locations and omics profiles, (3) learns batch-corrected features of four slices by stClinic in an unsupervised manner, (4) identifies spatial domains based on batch-corrected features using the `mclust` algorithm, and (5) maps the latent features into 2D-UMAP space. It takes 5 mins.
 
-**Hyperparameters**
+### Hyperparameters
 
 * rad_cutoff: The radius value used to construct intra-edge (i.e., spatial nearest neighbors) for each slice.
 * k_cutoff: The number of spatial neighbors used to construct intra-edge. The default value is 6.
@@ -55,7 +55,7 @@ python CRCLM_Supervised_Prediction.py
 
 This script automatically (1) computes 6 statistics measures of each cluster, (2) fuses them into slice representations by attention mechanism, and (3) evaluates the importance level of TME in predicting clinical outcome. It takes 1 minute.
 
-**Hyperparameters**
+### Hyperparameters
 
 * The type of clinical data. The value is 'survival' when using survival time, and the value is 'grading' when using categorical data.
 * lr_prediction: The learning rate used by supervised stClinic. The default value is 0.05. You can adjust it to the value with the highest C-Index or classification accuracy in the grid search program of cross-validation based on your data.
