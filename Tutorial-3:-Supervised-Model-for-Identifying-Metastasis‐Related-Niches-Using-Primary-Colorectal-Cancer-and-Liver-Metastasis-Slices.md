@@ -46,7 +46,7 @@ def extract_number(s):
 
 sorted_batch = sorted(np.unique(adata.obs['batch_name']), key=extract_number)
 ```
-# 6 statistics measures per cluster
+# Six statistics measures per cluster
 ```
 adata        = stClinic.stClinic_Statistics_Measures(adata, sorted_batch)
 ```
