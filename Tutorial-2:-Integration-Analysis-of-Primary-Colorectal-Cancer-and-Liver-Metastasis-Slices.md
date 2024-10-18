@@ -30,10 +30,9 @@ torch.cuda.manual_seed(seed)
 ```
 ```
 #Set parameters
-used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-print(used_device)
-parser        =  stClinic.parameter_setting()
-args          =  parser.parse_args()
+used_device   = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
+parser        = stClinic.parameter_setting()
+args          = parser.parse_args()
 args.out_dir  = args.input_dir + 'stClinic/'
 Path(args.out_dir).mkdir(parents=True, exist_ok=True)
 ```
