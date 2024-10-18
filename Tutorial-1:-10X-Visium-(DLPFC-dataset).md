@@ -94,9 +94,11 @@ adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 ```
 # Run stClinic
 ```
-centroids_num = args.n_centroids
+centroids_num = 7
 adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration, device=used_device)
 ```
+Note that centroids_num represents the number of GMM components, which we have defined as 7. If this value is unknown, it can be calculated using the function: centroids_num = estimate_k(adata_concat.X.T)
+
 adata_concat.obsm.stClinic contains the spot/cell embeddings learned using the unsupervised stClinic method.
 
 # Clustering and visualization
@@ -157,8 +159,6 @@ sc.pl.umap(adata_concat, color='Ground Truth',
                 frameon=False)
 ```
 ![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_umap-layer.png)
-
-adata_concat.obsm.X_umap contains the UMAP embeddings
 
 ```
 sc.pl.umap(adata_concat, color='mclust',
