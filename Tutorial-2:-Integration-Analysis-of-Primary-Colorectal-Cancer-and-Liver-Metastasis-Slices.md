@@ -9,17 +9,16 @@ import anndata
 import scanpy as sc
 import random
 import torch
-import stClinic as stClinic
-import matplotlib.pyplot as plt
-from pathlib import Path
-from matplotlib.pyplot import rc_context
-
+import numpy as np
+import pandas as pd
 import warnings
+import matplotlib.pyplot as plt
+import re
+import stClinic as stClinic
+
+from pathlib import Path
+
 warnings.filterwarnings("ignore")
-```
-```
-os.environ['R_HOME'] = '/home/zuocm/anaconda3/envs/stClinic/lib/R'
-os.environ['R_USER'] = '/home/zuocm/anaconda3/envs/stClinic/lib/python3.8/site-packages/rpy2'
 ```
 ```
 #Set seed
@@ -33,13 +32,18 @@ torch.cuda.manual_seed(seed)
 #Set parameters
 used_device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 print(used_device)
-parser      =  stClinic.parameter_setting()
-args        =  parser.parse_args()
+parser        =  stClinic.parameter_setting()
+args          =  parser.parse_args()
 args.out_dir  = args.input_dir + 'stClinic/'
 Path(args.out_dir).mkdir(parents=True, exist_ok=True)
 ```
 # Load data
 ```
+def extract_number(s):
+    first_sort = int(re.findall(r'\d+', s)[0])
+    second_sort = int(re.findall(r'\d+', s)[1])
+    return (first_sort, second_sort)
+
 rad_list    = [100, 40, 250, 50, 200]
 source_ids  = ['Villemin et al', 'Valdeolivas et al', 'Wu et al', 'Garbarino et al', 'Wang et al']
 print(source_ids)
@@ -79,7 +83,7 @@ for source_id, rad in zip(source_ids, rad_list):
                 adata.obs_names = [x + '_' + source_id[:-6] + '_' + ad[:-5] for x in adata.obs_names]
 
                 # Construct intra-edges
-                Cal_Spatial_Net(adata, rad_cutoff=rad)
+                stClinic.Cal_Spatial_Net(adata, rad_cutoff=rad)
 
                 # Normalization
                 sc.pp.highly_variable_genes(adata, flavor="seurat_v3", n_top_genes=args.n_top_genes)
@@ -100,16 +104,16 @@ adata_concat.obs["batch_name"] = adata_concat.obs["slice_name"].astype('category
 ```
 # Construct unified graph
 ```
-mnn_dict   = create_dictionary_mnn(adata_concat, use_rep='X_pca', batch_name='batch_name', k=args.k)
-adj_concat = inter_linked_graph(adj_list, section_ids, mnn_dict)
+mnn_dict   = stClinic.create_dictionary_mnn(adata_concat, use_rep='X_pca', batch_name='batch_name', k=args.k)
+adj_concat = stClinic.inter_linked_graph(adj_list, section_ids, mnn_dict)
 adata_concat.uns['adj']      = adj_concat
 adata_concat.uns['edgeList'] = np.nonzero(adj_concat)
 ```
 # Run stClinic for multi-slice integration
 ```
-centroids_num = args.n_centroids
-print(f'Estimated centroids number: {centroids_num}')
-adata_concat  = train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration/14, device=used_device)
+# centroids_num = estimate_k(adata_concat.X.T)
+centroids_num = 8
+adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroids_num, lr=args.lr_integration/14, device=used_device)
 ```
 # Clustering, UMAP reduction, and visualziation
 ```
