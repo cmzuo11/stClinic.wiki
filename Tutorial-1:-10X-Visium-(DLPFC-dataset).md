@@ -133,7 +133,7 @@ _sc_3[0].set_title("ARI=" + str(ARI_list[3]), size=12)
 ```
 ![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_spatial-domian.png)
 
-adata_concat.obs.mclust includes the cluster lables predicted by mclust algorithm
+adata_concat.obs['mclust'] includes the cluster lables predicted by mclust algorithm
 
 # UMAP reduction and visualization
 ```
