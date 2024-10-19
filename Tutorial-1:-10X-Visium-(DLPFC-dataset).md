@@ -99,7 +99,7 @@ adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroid
 ```
 Note that centroids_num represents the number of GMM components, which we have defined as 7. If this value is unknown, it can be calculated using the function: centroids_num = estimate_k(adata_concat.X.T)
 
-adata_concat.obsm.stClinic contains the spot/cell embeddings learned using the unsupervised stClinic method.
+adata_concat.obsm['stClinic'] contains the spot/cell embeddings learned using the unsupervised stClinic method.
 
 # Clustering and visualization
 ```
