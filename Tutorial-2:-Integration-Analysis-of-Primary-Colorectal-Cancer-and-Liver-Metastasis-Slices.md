@@ -116,7 +116,7 @@ adata_concat  = stClinic.train_stClinic_model(adata_concat, n_centroids=centroid
 ```
 
 Note that centroids_num is calculated using the function: centroids_num = estimate_k(adata_concat.X.T)
-adata_concat.obsm.stClinic contains the spot/cell embeddings learned using the unsupervised stClinic method.
+adata_concat.obsm['stClinic'] contains the spot/cell embeddings learned using the unsupervised stClinic method.
 
 # Clustering, UMAP reduction, and visualziation
 ```
