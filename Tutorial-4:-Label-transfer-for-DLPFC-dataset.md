@@ -86,11 +86,28 @@ adata_refer.obs['labels'] = adata_refer.obs['Ground Truth']
 ```
 
 ```
+# Accuracy
+import seaborn as sns
+
+from matplotlib.pyplot import rc_context
+
+cmap = sns.light_palette("purple", as_cmap=True)
+
+with rc_context({'figure.figsize': (9, 6)}):
+    sns.heatmap(pd.crosstab(adata_query.obs['labels'], adata_query.obs['Ground Truth'], normalize=1),
+                annot=True, 
+                fmt='.2f', 
+                cmap=cmap)
+```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_label_trans_accuracy.png)
+
+```
 # Visualization
 plt.rcParams["figure.figsize"] = (3, 3)
 plt.rcParams['font.size'] = 10
 adata_stClinic = anndata.concat([adata_refer, adata_query], join='outer')
 sc.pp.neighbors(adata_stClinic, use_rep='stClinic', random_state=seed)
 sc.tl.umap(adata_stClinic, random_state=seed)
-sc.pl.umap(adata_stClinic, color=['batch_name', 'Ground Truth', 'Label Transfer (No Fine-tune)'], ncols=3,wspace=0.5, show=False)
+sc.pl.umap(adata_stClinic, color=['batch_name'], wspace=0.5, show=False)
 ```
+![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_label_trans_slice.png)
