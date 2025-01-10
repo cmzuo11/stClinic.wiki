@@ -1,0 +1,3 @@
+Here, we present our re-label transfer knowledge from stClinic model trained on three slices (151673-151675) to slice 151676 in the human DLPFC dataset. The processed data can be accessed at https://github.com/cmzuo11/stClinic/tree/main/Datasets/DLPFC, where each slice, annotated with clusters, is included in its respective folder.
+
+This tutorial demonstrates how to transfer labels to new query sample. If you are interested in training model using slices 151673-151675, please visit the link: https://github.com/cmzuo11/stClinic/wiki/Tutorial-1:-10X-Visium-(DLPFC-dataset). We have put the trained model on the link: 
