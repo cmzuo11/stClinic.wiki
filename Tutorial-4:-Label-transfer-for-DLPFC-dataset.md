@@ -84,9 +84,9 @@ adata_ref_map[adata_ref_map.obs['Identity']=='Query',:]
 adata_query.obs['labels'] = spatial_match(adata_refer, adata_query, label='Ground Truth', use_rep='stClinic')
 adata_refer.obs['labels'] = adata_refer.obs['Ground Truth']
 ```
+# Accuracy
 
 ```
-# Accuracy
 import seaborn as sns
 
 from matplotlib.pyplot import rc_context
@@ -101,8 +101,9 @@ with rc_context({'figure.figsize': (9, 6)}):
 ```
 ![image](https://github.com/cmzuo11/stClinic/blob/main/image/DLPFC_label_trans_accuracy.png)
 
-```
 # Visualization
+
+```
 plt.rcParams["figure.figsize"] = (3, 3)
 plt.rcParams['font.size'] = 10
 adata_stClinic = anndata.concat([adata_refer, adata_query], join='outer')
