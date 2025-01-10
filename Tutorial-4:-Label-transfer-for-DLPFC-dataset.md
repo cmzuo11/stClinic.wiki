@@ -14,10 +14,6 @@ import warnings
 import matplotlib.pyplot as plt
 
 from pathlib import Path
-from sklearn.metrics import adjusted_rand_score as ari_score
-from sklearn.metrics import normalized_mutual_info_score as nmi_score
-from sklearn.metrics import silhouette_score as s_score
-
 import stClinic as stClinic
 
 warnings.filterwarnings("ignore")
@@ -76,8 +72,8 @@ for (k, v) in section_ids_dict.items():
         data_list.append(adata_concat)
 ```
 
-```
 # Pretraining and fine-tuning
+```
 adata_ref_map = VGAEX_zero_shot(data_list, pretrained_model=False, params_dir=args.out_dir, device=used_device)
 adata_ref_map = adata_ref_map[adata_ref_map.obs['Ground Truth']!='unknown']
 adata_refer, adata_query = adata_ref_map[adata_ref_map.obs['Identity']=='Reference',:]
